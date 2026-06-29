@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlantGuard — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1a0f;
+    --surface: #121f14;
+    --border: #1e3322;
+    --green: #4ade80;
+    --green-dim: #16a34a;
+    --text: #e8f5e9;
+    --muted: #6b9e78;
+    --error: #f87171;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .bg-pattern {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(74,222,128,0.05) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(22,163,74,0.07) 0%, transparent 50%);
+  }
+  .leaf-bg {
+    position: fixed; inset: 0; z-index: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 C15 5 5 20 5 30 C5 45 20 55 30 55 C30 55 30 30 30 5Z' fill='%234ade80'/%3E%3C/svg%3E");
+    background-size: 80px 80px;
+  }
+  .card {
+    position: relative; z-index: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem 2.5rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(74,222,128,0.05);
+  }
+  .logo {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+  .logo-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, #166534, #4ade80);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 28px;
+  }
+  .logo h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .logo p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+    font-weight: 300;
+  }
+  .form-group { margin-bottom: 1.25rem; }
+  label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  input[type="password"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.875rem 1rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="password"]:focus {
+    border-color: var(--green-dim);
+    box-shadow: 0 0 0 3px rgba(74,222,128,0.1);
+  }
+  .error-msg {
+    background: rgba(248,113,113,0.1);
+    border: 1px solid rgba(248,113,113,0.3);
+    border-radius: 8px;
+    color: var(--error);
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    margin-bottom: 1.25rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  button[type="submit"] {
+    width: 100%;
+    background: linear-gradient(135deg, #166534, #15803d);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 0.02em;
+  }
+  button[type="submit"]:hover { opacity: 0.9; }
+  button[type="submit"]:active { transform: scale(0.99); }
+  .hint {
+    text-align: center;
+    margin-top: 1.5rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+</style>
+</head>
+<body>
+<div class="bg-pattern"></div>
+<div class="leaf-bg"></div>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🌿</div>
+    <h1>PlantGuard</h1>
+    <p>AI-Powered Plant Disease Detection</p>
+  </div>
+  {% if error %}
+  <div class="error-msg">⚠ {{ error }}</div>
+  {% endif %}
+  <form method="POST">
+    <div class="form-group">
+      <label>Access Password</label>
+      <input type="password" name="password" placeholder="Enter password" autofocus autocomplete="current-password">
+    </div>
+    <button type="submit">Enter System →</button>
+  </form>
+  <p class="hint">🔒 Secure access only</p>
+</div>
+</body>
+</html>

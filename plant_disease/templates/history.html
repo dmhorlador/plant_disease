@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlantGuard — History</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d1a0f; --surface:#121f14; --surface2:#172519;
+    --border:#1e3322; --green:#4ade80; --green-dim:#16a34a;
+    --text:#e8f5e9; --muted:#6b9e78; --error:#f87171;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); font-family:'DM Sans',sans-serif; color:var(--text); min-height:100vh; }
+  nav {
+    background:var(--surface); border-bottom:1px solid var(--border);
+    padding:0 2rem; display:flex; align-items:center; justify-content:space-between;
+    height:64px; position:sticky; top:0; z-index:100;
+  }
+  .nav-brand { display:flex; align-items:center; gap:0.75rem; }
+  .nav-brand h1 { font-family:'Playfair Display',serif; font-size:1.3rem; }
+  .nav-links { display:flex; gap:0.5rem; align-items:center; }
+  .nav-links a {
+    color:var(--muted); text-decoration:none; padding:0.5rem 1rem;
+    border-radius:8px; font-size:0.9rem; font-weight:500;
+    transition:color 0.2s, background 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color:var(--green); background:rgba(74,222,128,0.08); }
+  .nav-links .logout { background:rgba(248,113,113,0.1); color:#f87171; border:1px solid rgba(248,113,113,0.2); }
+  .container { max-width:1200px; margin:0 auto; padding:2rem; }
+  .page-header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:1.5rem;
+  }
+  .page-header h2 { font-family:'Playfair Display',serif; font-size:1.5rem; }
+  .page-header p { color:var(--muted); font-size:0.875rem; margin-top:0.25rem; }
+  .search-bar {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:0.6rem 1rem;
+    color:var(--text); font-family:'DM Sans',sans-serif; font-size:0.9rem;
+    outline:none; width:280px;
+    transition:border-color 0.2s;
+  }
+  .search-bar:focus { border-color:var(--green-dim); }
+  .empty {
+    text-align:center; padding:5rem 2rem;
+    color:var(--muted);
+  }
+  .empty-icon { font-size:4rem; display:block; margin-bottom:1rem; }
+  .empty h3 { font-size:1.1rem; color:var(--text); margin-bottom:0.5rem; }
+  .grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:1.25rem;
+  }
+  .card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; overflow:hidden;
+    transition:border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color:var(--green-dim); transform:translateY(-2px); }
+  .card-img { width:100%; height:180px; object-fit:cover; background:var(--surface2); }
+  .card-img-placeholder {
+    width:100%; height:180px; background:var(--surface2);
+    display:flex; align-items:center; justify-content:center;
+    font-size:3rem; color:var(--border);
+  }
+  .card-body { padding:1.25rem; }
+  .card-class { font-weight:600; font-size:0.95rem; color:var(--text); margin-bottom:0.25rem; line-height:1.4; }
+  .card-plant { color:var(--muted); font-size:0.8rem; margin-bottom:0.75rem; }
+  .card-meta { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; }
+  .severity-tag {
+    padding:0.25rem 0.7rem; border-radius:20px; font-size:0.75rem; font-weight:600;
+    background:rgba(255,255,255,0.06);
+  }
+  .confidence-tag { color:var(--muted); font-size:0.8rem; }
+  .card-footer {
+    padding:0.75rem 1.25rem; border-top:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .card-date { color:var(--muted); font-size:0.78rem; }
+  .delete-btn {
+    background:transparent; border:1px solid rgba(248,113,113,0.25);
+    color:#f87171; border-radius:7px; padding:0.3rem 0.7rem;
+    font-size:0.78rem; cursor:pointer; transition:background 0.2s;
+  }
+  .delete-btn:hover { background:rgba(248,113,113,0.15); }
+  @media(max-width:768px) {
+    nav { padding:0 1rem; }
+    .container { padding:1rem; }
+    .page-header { flex-direction:column; align-items:flex-start; gap:1rem; }
+    .search-bar { width:100%; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-brand">
+    <span style="font-size:1.5rem">🌿</span>
+    <h1>PlantGuard</h1>
+  </div>
+  <div class="nav-links">
+    <a href="/">🔬 Detect</a>
+    <a href="/history" class="active">📋 History</a>
+    <a href="/logout" class="logout">⎋ Logout</a>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h2>Detection History</h2>
+      <p>{{ detections|length }} scan{% if detections|length != 1 %}s{% endif %} recorded</p>
+    </div>
+    <input class="search-bar" type="text" id="searchInput" placeholder="🔍 Search plants or diseases..." oninput="filterCards()">
+  </div>
+
+  {% if not detections %}
+  <div class="empty">
+    <span class="empty-icon">🌿</span>
+    <h3>No detections yet</h3>
+    <p>Upload a plant image on the dashboard to get started.</p>
+  </div>
+  {% else %}
+  <div class="grid" id="cardGrid">
+    {% for d in detections %}
+    <div class="card" data-name="{{ d.predicted_class|lower }} {{ d.plant_type|lower }}">
+      {% if d.filename %}
+      <img class="card-img" src="/static/uploads/{{ d.filename }}" alt="{{ d.predicted_class }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="card-img-placeholder" style="display:none">🌱</div>
+      {% else %}
+      <div class="card-img-placeholder">🌱</div>
+      {% endif %}
+      <div class="card-body">
+        <div class="card-class">{{ d.predicted_class }}</div>
+        <div class="card-plant">🌱 {{ d.plant_type }}</div>
+        <div class="card-meta">
+          <span class="severity-tag" style="
+            {% if d.severity == 'None' %}color:#4ade80;border:1px solid rgba(74,222,128,0.3);
+            {% elif d.severity == 'Moderate' %}color:#fbbf24;border:1px solid rgba(251,191,36,0.3);
+            {% elif d.severity == 'High' %}color:#f87171;border:1px solid rgba(248,113,113,0.3);
+            {% elif d.severity == 'Critical' %}color:#c084fc;border:1px solid rgba(192,132,252,0.3);
+            {% else %}color:#9ca3af;border:1px solid rgba(156,163,175,0.3);{% endif %}
+          ">{{ d.severity }}</span>
+          <span class="confidence-tag">{{ d.confidence }}% confidence</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span class="card-date">🕒 {{ d.created_at }}</span>
+        <form method="POST" action="/delete/{{ d.id }}" onsubmit="return confirm('Delete this record?')">
+          <button type="submit" class="delete-btn">🗑 Delete</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function filterCards() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('.card').forEach(c => {
+    c.style.display = c.dataset.name.includes(q) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlantGuard — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1a0f;
+    --surface: #121f14;
+    --surface2: #172519;
+    --border: #1e3322;
+    --green: #4ade80;
+    --green-dim: #16a34a;
+    --text: #e8f5e9;
+    --muted: #6b9e78;
+    --error: #f87171;
+    --warn: #fbbf24;
+    --critical: #c084fc;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); font-family:'DM Sans',sans-serif; color:var(--text); min-height:100vh; }
+
+  /* Nav */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items:center; justify-content:space-between;
+    height: 64px; position: sticky; top:0; z-index:100;
+  }
+  .nav-brand { display:flex; align-items:center; gap:0.75rem; }
+  .nav-brand .icon { font-size:1.5rem; }
+  .nav-brand h1 { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--text); }
+  .nav-links { display:flex; gap:0.5rem; align-items:center; }
+  .nav-links a {
+    color:var(--muted); text-decoration:none; padding:0.5rem 1rem;
+    border-radius:8px; font-size:0.9rem; font-weight:500;
+    transition: color 0.2s, background 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color:var(--green); background:rgba(74,222,128,0.08); }
+  .nav-links .logout {
+    background: rgba(248,113,113,0.1); color:#f87171; border:1px solid rgba(248,113,113,0.2);
+  }
+  .nav-links .logout:hover { background:rgba(248,113,113,0.2); }
+
+  /* Layout */
+  .container { max-width:1200px; margin:0 auto; padding:2rem; }
+
+  /* Stats Bar */
+  .stats-bar {
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:2rem;
+  }
+  .stat-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:14px; padding:1.25rem 1.5rem;
+    display:flex; align-items:center; gap:1rem;
+  }
+  .stat-icon { font-size:2rem; }
+  .stat-value { font-size:1.75rem; font-weight:600; color:var(--text); line-height:1; }
+  .stat-label { color:var(--muted); font-size:0.8rem; margin-top:0.2rem; }
+
+  /* Upload Zone */
+  .upload-section {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:18px; padding:2rem; margin-bottom:2rem;
+  }
+  .section-title {
+    font-family:'Playfair Display',serif; font-size:1.25rem;
+    color:var(--text); margin-bottom:1.5rem;
+    display:flex; align-items:center; gap:0.5rem;
+  }
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius:14px; padding:3rem;
+    text-align:center; cursor:pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position:relative;
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color:var(--green-dim); background:rgba(74,222,128,0.04);
+  }
+  .drop-zone input { display:none; }
+  .drop-icon { font-size:3rem; margin-bottom:1rem; display:block; }
+  .drop-title { font-size:1.1rem; font-weight:500; color:var(--text); margin-bottom:0.5rem; }
+  .drop-sub { color:var(--muted); font-size:0.875rem; }
+  .drop-btn {
+    display:inline-block; margin-top:1.25rem;
+    background:linear-gradient(135deg,#166534,#15803d);
+    color:#fff; padding:0.75rem 2rem; border-radius:10px;
+    font-weight:500; font-size:0.95rem; cursor:pointer;
+    border:none; transition:opacity 0.2s;
+  }
+  .drop-btn:hover { opacity:0.85; }
+
+  /* Preview & Result */
+  .detect-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+  .preview-box {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:14px; overflow:hidden; display:none;
+    flex-direction:column;
+  }
+  .preview-box img {
+    width:100%; max-height:320px; object-fit:cover;
+  }
+  .preview-info { padding:1rem 1.25rem; }
+  .preview-filename { color:var(--muted); font-size:0.85rem; }
+  .analyze-btn {
+    margin:0 1.25rem 1.25rem;
+    width:calc(100% - 2.5rem);
+    background:linear-gradient(135deg,#166534,#15803d);
+    color:#fff; border:none; border-radius:10px;
+    padding:0.875rem; font-family:'DM Sans',sans-serif;
+    font-size:1rem; font-weight:500; cursor:pointer;
+    transition:opacity 0.2s;
+  }
+  .analyze-btn:hover { opacity:0.85; }
+  .analyze-btn:disabled { opacity:0.5; cursor:not-allowed; }
+
+  .result-box {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:14px; padding:1.5rem; display:none;
+  }
+  .result-header { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; margin-bottom:1.25rem; }
+  .result-class { font-family:'Playfair Display',serif; font-size:1.2rem; color:var(--text); }
+  .severity-badge {
+    padding:0.35rem 0.875rem; border-radius:20px;
+    font-size:0.8rem; font-weight:600; white-space:nowrap;
+    background:rgba(255,255,255,0.08);
+  }
+  .confidence-bar { margin-bottom:1.25rem; }
+  .conf-label { display:flex; justify-content:space-between; color:var(--muted); font-size:0.8rem; margin-bottom:0.4rem; }
+  .bar-track { background:var(--border); border-radius:999px; height:8px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,#16a34a,#4ade80); transition:width 1s ease; }
+
+  .result-desc { color:var(--muted); font-size:0.9rem; line-height:1.6; margin-bottom:1.25rem; }
+  .treatment-box {
+    background:rgba(74,222,128,0.06); border:1px solid rgba(74,222,128,0.15);
+    border-radius:10px; padding:1rem 1.25rem;
+    color:var(--text); font-size:0.875rem; line-height:1.6;
+  }
+  .treatment-box strong { color:var(--green); }
+
+  .top-preds { margin-top:1.25rem; }
+  .top-preds h4 { color:var(--muted); font-size:0.8rem; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:0.75rem; }
+  .pred-row { display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem; }
+  .pred-name { color:var(--text); font-size:0.85rem; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pred-pct { color:var(--muted); font-size:0.8rem; width:48px; text-align:right; }
+  .pred-bar { flex:0 0 80px; background:var(--border); border-radius:999px; height:5px; overflow:hidden; }
+  .pred-bar-fill { height:100%; border-radius:999px; background:var(--green-dim); }
+
+  /* Spinner */
+  .spinner {
+    display:none; text-align:center; padding:3rem;
+    color:var(--muted); font-size:0.9rem;
+  }
+  .spin-icon { font-size:2rem; animation:spin 1s linear infinite; display:block; margin-bottom:0.75rem; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* Toast */
+  .toast {
+    position:fixed; bottom:2rem; right:2rem;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:1rem 1.5rem;
+    color:var(--text); font-size:0.9rem;
+    box-shadow:0 10px 40px rgba(0,0,0,0.5);
+    transform:translateY(100px); opacity:0;
+    transition:transform 0.3s, opacity 0.3s;
+    z-index:999;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  @media(max-width:768px){
+    .stats-bar { grid-template-columns:repeat(2,1fr); }
+    .detect-grid { grid-template-columns:1fr; }
+    nav { padding:0 1rem; }
+    .container { padding:1rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <span class="icon">🌿</span>
+    <h1>PlantGuard</h1>
+  </div>
+  <div class="nav-links">
+    <a href="/" class="active">🔬 Detect</a>
+    <a href="/history">📋 History</a>
+    <a href="/logout" class="logout">⎋ Logout</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <span class="stat-icon">🔬</span>
+      <div>
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-label">Total Scans</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">✅</span>
+      <div>
+        <div class="stat-value" style="color:#4ade80">{{ stats.healthy }}</div>
+        <div class="stat-label">Healthy Plants</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">⚠️</span>
+      <div>
+        <div class="stat-value" style="color:#fbbf24">{{ stats.diseased }}</div>
+        <div class="stat-label">Diseased Plants</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon">🌱</span>
+      <div>
+        <div class="stat-value">38</div>
+        <div class="stat-label">Disease Classes</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload -->
+  <div class="upload-section">
+    <div class="section-title">🔍 Plant Disease Scanner</div>
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp">
+      <span class="drop-icon">🌿</span>
+      <div class="drop-title">Drop a plant image here</div>
+      <div class="drop-sub">Supports JPG, PNG, WEBP — upload a clear leaf photo</div>
+      <button class="drop-btn" onclick="document.getElementById('fileInput').click()">Choose Image</button>
+    </div>
+
+    <div class="detect-grid" id="detectGrid" style="margin-top:1.5rem;">
+      <div class="preview-box" id="previewBox">
+        <img id="previewImg" src="" alt="Preview">
+        <div class="preview-info">
+          <div class="preview-filename" id="previewFilename"></div>
+        </div>
+        <button class="analyze-btn" id="analyzeBtn" onclick="runDetection()">🔬 Analyze Plant</button>
+      </div>
+      <div class="spinner" id="spinner">
+        <span class="spin-icon">⟳</span>
+        Analyzing leaf sample...
+      </div>
+      <div class="result-box" id="resultBox">
+        <div class="result-header">
+          <div class="result-class" id="resultClass"></div>
+          <div class="severity-badge" id="severityBadge"></div>
+        </div>
+        <div class="confidence-bar">
+          <div class="conf-label">
+            <span>Confidence</span>
+            <span id="confPct"></span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="confBar" style="width:0%"></div></div>
+        </div>
+        <div class="result-desc" id="resultDesc"></div>
+        <div class="treatment-box">
+          <strong>💊 Recommended Treatment</strong><br>
+          <span id="resultTreatment"></span>
+        </div>
+        <div class="top-preds" id="topPreds"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let selectedFile = null;
+
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f) handleFile(f);
+});
+fileInput.addEventListener('change', e => { if(e.target.files[0]) handleFile(e.target.files[0]); });
+
+function handleFile(file) {
+  selectedFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('previewImg').src = e.target.result;
+    document.getElementById('previewFilename').textContent = file.name;
+    document.getElementById('previewBox').style.display = 'flex';
+    document.getElementById('previewBox').style.flexDirection = 'column';
+    document.getElementById('resultBox').style.display = 'none';
+    document.getElementById('spinner').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function runDetection() {
+  if (!selectedFile) return;
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('resultBox').style.display = 'none';
+  document.getElementById('spinner').style.display = 'block';
+
+  const fd = new FormData();
+  fd.append('image', selectedFile);
+
+  try {
+    const res = await fetch('/detect', { method:'POST', body:fd });
+    const data = await res.json();
+    if (data.error) { showToast('❌ ' + data.error); return; }
+    showResult(data);
+  } catch(e) {
+    showToast('❌ Detection failed. Please try again.');
+  } finally {
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('analyzeBtn').disabled = false;
+  }
+}
+
+function showResult(d) {
+  document.getElementById('resultClass').textContent = d.predicted_class;
+  const badge = document.getElementById('severityBadge');
+  badge.textContent = d.severity;
+  badge.style.color = d.severity_color;
+  badge.style.borderColor = d.severity_color + '44';
+  badge.style.background = d.severity_color + '18';
+
+  document.getElementById('confPct').textContent = d.confidence + '%';
+  document.getElementById('confBar').style.width = d.confidence + '%';
+  document.getElementById('resultDesc').textContent = d.description;
+  document.getElementById('resultTreatment').textContent = d.treatment;
+
+  // Top predictions
+  const tp = document.getElementById('topPreds');
+  if (d.top_predictions && d.top_predictions.length > 1) {
+    let html = '<h4>Top Predictions</h4>';
+    d.top_predictions.forEach(([cls, pct]) => {
+      html += `<div class="pred-row">
+        <div class="pred-name">${cls}</div>
+        <div class="pred-bar"><div class="pred-bar-fill" style="width:${Math.min(pct,100)}%"></div></div>
+        <div class="pred-pct">${pct}%</div>
+      </div>`;
+    });
+    tp.innerHTML = html;
+  }
+
+  document.getElementById('resultBox').style.display = 'block';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
